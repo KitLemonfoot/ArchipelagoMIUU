@@ -11,9 +11,9 @@ class MIUUCheckpoint():
     checkpointID: str
     logic: Rule
 
-# You generate your code using Claude.
-# I generate my code using Excel's =CONCAT() function.
-# We are not the same.
+# All right, you made your point. 
+# No more =CONCAT() in MIUU AP's codebase without type checking.
+# Sorry Terry.
 checkpoint_dict: dict[str, List[MIUUCheckpoint]] = {
     #
     # Chapter 1
@@ -302,7 +302,7 @@ checkpoint_dict: dict[str, List[MIUUCheckpoint]] = {
     "apogee_v2": [
         MIUUCheckpoint("Checkpoint Before First Gem Area", Regions.ch6, "85.29267-171.024952.5584", Has("Gravity Surfaces")),
         MIUUCheckpoint("Checkpoint After First Gem Area", Regions.ch6, "61.25659-106.142565.82552", Has("Gravity Surfaces")),
-        MIUUCheckpoint("Checkpoint Before Boost Surface and Super Jump Area", Regions.ch6, "-1.83-53.52132.14", HasAll("Gravity Surfaces", "Bounce Surfaces")),
+        MIUUCheckpoint("Checkpoint Before Bounce Surface and Super Jump Area", Regions.ch6, "-1.83-53.52132.14", HasAll("Gravity Surfaces", "Bounce Surfaces")),
         MIUUCheckpoint("Checkpoint Before Second Gem Area", Regions.ch6, "-88.52-4.4378.49", HasAll("Gravity Surfaces", "Bounce Surfaces", "Super Jump")),
         MIUUCheckpoint("Checkpoint After Second Gem Area", Regions.ch6, "-150.3995-5.584.87501", HasAll("Gravity Surfaces", "Bounce Surfaces", "Super Jump")),
         MIUUCheckpoint("Checkpoint Before Spinning Cylinder", Regions.ch6, "-227.82-54.61129.63", HasAll("Gravity Surfaces", "Bounce Surfaces", "Super Jump", "Boost")),
@@ -321,7 +321,7 @@ checkpoint_dict: dict[str, List[MIUUCheckpoint]] = {
     "rosenbridge_update": [
         MIUUCheckpoint("Checkpoint After First Large Rock", Regions.ba1, "653.587", True_()),
         MIUUCheckpoint("Checkpoint After Second Large Rock With Treasure Box", Regions.ba1, "-397.5190.5", True_()),
-        MIUUCheckpoint("Checkpoint After Dual Large Rocks", Regions.ba1, "5014.2533", True_()),
+        MIUUCheckpoint("Checkpoint After Dual Large Rocks", Regions.ba1, "5014.25330", True_()),
     ],
     "onward_and_upward_mayhem": [
         MIUUCheckpoint("Checkpoint After Gem Staircase", Regions.ba1, "-1625115.75", Has("Super Jump")),
@@ -400,6 +400,7 @@ checkpoint_dict: dict[str, List[MIUUCheckpoint]] = {
         MIUUCheckpoint("Checkpoint At South Fork and Upward Slope", Regions.ba2, "32.5915", True_()),
         MIUUCheckpoint("Checkpoint At East Upward Slope", Regions.ba2, "-23.51799", True_()),
         MIUUCheckpoint("Checkpoint At West Fork", Regions.ba2, "0.285869617-29.37888", True_()),
+        MIUUCheckpoint("Checkpoint At Northwest Right Turn Joint", Regions.ba2, "-51.1658252.987995", True_()),
         MIUUCheckpoint("Checkpoint At North Fork and Upward Slope", Regions.ba2, "-83.517111727.05806", True_()),
     ],
     "crystalmatrix": [
@@ -445,8 +446,8 @@ checkpoint_dict: dict[str, List[MIUUCheckpoint]] = {
     "warpcore":[
         MIUUCheckpoint("Checkpoint on Left Face", Regions.ba3, "1101072", Has("Gravity Surfaces")),
         MIUUCheckpoint("Checkpoint on Right Face", Regions.ba3, "1403060", Has("Gravity Surfaces")),
-        MIUUCheckpoint("Checkpoint on Front Face", Regions.ba3, "114.7557", Has("Gravity Surfaces")),
-        MIUUCheckpoint("Checkpoint on Back Face", Regions.ba3, "13535.000027", Has("Gravity Surfaces")),
+        MIUUCheckpoint("Checkpoint on Front Face", Regions.ba3, "114.75570", Has("Gravity Surfaces")),
+        MIUUCheckpoint("Checkpoint on Back Face", Regions.ba3, "13535.0000270", Has("Gravity Surfaces")),
     ],
     "bash_faster":[
         MIUUCheckpoint("Checkpoint After First Basher Set", Regions.ba3, "27.56.5128", True_()),
