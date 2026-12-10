@@ -33,7 +33,7 @@ namespace ArchipelagoMIUU.Patches
     {
         public static bool Prefix(MarbleController __instance, ref bool __result)
         {
-            if(ConnectHandler.Authenticated){
+            if(!ConnectHandler.Authenticated){
                 return true;
             }
             __result = ItemHandler.powerupFlags["Blast"];
