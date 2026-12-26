@@ -69,4 +69,6 @@ def get_location_data(player: Optional[int], options: Optional[MIUUltraOptions])
                         )
             continue
 
+    locations.append(MIUUltraLocation("All Levels Complete", Regions.ch6, "goal", True_()))
+
     return locations

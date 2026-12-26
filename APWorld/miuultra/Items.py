@@ -47,6 +47,7 @@ item_list: List[MIUUltraItem] = [
 
     MIUUltraItem("Ultra Arc Complete", ItemClassification.progression_skip_balancing, ItemType.End),
     MIUUltraItem("Bonus Arc Complete", ItemClassification.progression_skip_balancing, ItemType.End),
+    MIUUltraItem("All Levels Complete", ItemClassification.progression_skip_balancing, ItemType.End),
 ]
 
 world_checkpoint_list: List[MIUUltraItem] = [

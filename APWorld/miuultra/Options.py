@@ -114,6 +114,26 @@ class UltraArcChapters(Choice):
     option_play_for_keeps = 6
     default = 3
 
+class FinalLevelAmount(Range):
+    """
+    Determine how many levels will be required in the final chapter(s) to goal.
+    """
+    display_name = "Final Level Amount"
+    range_start = 1
+    range_end = 12
+    default = 1
+
+class FinalLevelDistribution(Choice):
+    """
+    Determine how final levels are chosen.
+    From Bottom: Levels are chosen from the bottom-up.
+    Randomly: Levels are chosen randomly.
+    """
+    display_name = "Final Level Distribution"
+    option_from_bottom = 0
+    option_randomly = 1
+    default = 0
+
 class BonusArcChapters(Choice):
     """
     Choose which chapters in the Bonus Arc should be part of your multiworld.
@@ -161,6 +181,8 @@ class MIUUltraOptions(PerGameCommonOptions):
     goal_arc: GoalArc
     ultra_arc_chapters: UltraArcChapters
     bonus_arc_chapters: BonusArcChapters
+    final_level_amount: FinalLevelAmount
+    final_level_dist: FinalLevelDistribution
     medal_types: MedalTypes
     medals_per_chapter: MedalsPerChapter
     extra_medals: ExtraMedals
@@ -179,7 +201,9 @@ miuu_option_groups = [
         MedalTypes,
         GoalArc,
         UltraArcChapters,
-        BonusArcChapters
+        BonusArcChapters,
+        FinalLevelAmount,
+        FinalLevelDistribution,
     ]),
     OptionGroup("Medal Settings", [
         MedalsPerChapter,
