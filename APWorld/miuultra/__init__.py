@@ -76,8 +76,6 @@ class MIUUltraWorld(World):
                     self.finalLevels = slot_data["finalLevels"]
             return
 
-        self.options.final_level_dist.value = 1;
-
         # Make sure enough chapters are selected in the chosen goal arc(s)
         if self.options.goal_arc.value in [0, 2] and self.options.ultra_arc_chapters.value < 3:
             logging.warning(f"[MIUU] Player {self.player_name} tried to have an Ultra Arc goal without adequate chapters. Enabling enough chapters.")
