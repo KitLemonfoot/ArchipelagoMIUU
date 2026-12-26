@@ -1,4 +1,4 @@
-from typing import Dict, Any
+from typing import Dict, Any, TextIO
 from worlds.AutoWorld import WebWorld, World
 from BaseClasses import Tutorial, Region, Location, Entrance, Item, ItemClassification
 from .Options import MIUUltraOptions, miuu_option_groups
@@ -7,7 +7,8 @@ from .Locations import get_location_data
 from .Regions import Regions
 from .Levels import level_info_dict, setupChapterList, chapterList, MIUULevel
 import logging
-import rule_builder
+from rule_builder.rules import Rule, Has, And, True_
+from .MIUUExtraLogic import MIUUExtraLogic
 
 class MIUUltraWeb(WebWorld):
     theme = "ice"
@@ -70,6 +71,9 @@ class MIUUltraWorld(World):
                     self.options.medals_per_chapter.value = slot_data["MedalsPerChapter"]
                     self.options.treasureboxsanity.value = slot_data["Treasureboxsanity"]
                     self.options.checkpointsanity.value = slot_data["Checkpointsanity"]
+                    self.options.final_level_amount.value = slot_data["FinalLevelAmount"]
+                    self.options.final_level_dist.value = slot_data["FinalLevelDist"]
+                    self.finalLevels = slot_data["finalLevels"]
             return
 
         # Make sure enough chapters are selected in the chosen goal arc(s)
@@ -142,24 +146,62 @@ class MIUUltraWorld(World):
         #Setup Ultra arc chapters.
         if self.options.goal_arc.value in [0, 2]:
             finalUltraChapterLevelList = Levels.chapterList[self.options.ultra_arc_chapters.value-1]
-            #Setting it up like this so that later I can make multiple levels per chapter required for goal
-            finalChapterLevel: str = finalUltraChapterLevelList[len(finalUltraChapterLevelList)-1]
-            self.finalLevels[finalChapterLevel] = False
-            ultra_victory = self.get_location(level_info_dict[finalChapterLevel].name + target)
-            ultra_victory.place_locked_item(self.create_item("Ultra Arc Complete"))
-            goal_items.append("Ultra Arc Complete")
-
+            #From Bottom
+            if(self.options.final_level_dist.value == 0):
+                for idx in range(1, self.options.final_level_amount.value+1):
+                    finalChapterLevel: str = finalUltraChapterLevelList[len(finalUltraChapterLevelList)-idx]
+                    self.finalLevels[finalChapterLevel] = False
+            #Random
+            else:
+                #Do not run randomization if we are regenning from UT. UT should pull the level list from slotdata.
+                if not hasattr(self.multiworld, "generation_is_fake"):
+                    for _ in range(1, self.options.final_level_amount.value+1):
+                        # This is very much slower and terrible, but the fuzzer (and only the fuzzer) will throw a violent tantrum 
+                        # if finalUltraChapterLevelList or finalBonusChapterLevelList are modified in any way.
+                        levelFound = False
+                        while not levelFound:
+                            finalChapterLevel = multiworld.random.choice(finalUltraChapterLevelList)
+                            if not (finalChapterLevel in self.finalLevels):
+                                levelFound = True
+                        self.finalLevels[finalChapterLevel] = False
 
         #Setup bonus arc chapters.
+        #Same code as Ultra Arc.
         if self.options.goal_arc.value in [1, 2]:
             finalBonusChapterLevelList = Levels.chapterList[self.options.bonus_arc_chapters.value+5]
-            finalBonusChapterLevel: str = finalBonusChapterLevelList[len(finalBonusChapterLevelList)-1]
-            self.finalLevels[finalBonusChapterLevel] = False
-            bonus_victory = self.get_location(level_info_dict[finalBonusChapterLevel].name + target)
-            bonus_victory.place_locked_item(self.create_item("Bonus Arc Complete"))
-            goal_items.append("Bonus Arc Complete")
+            if(self.options.final_level_dist.value == 0):
+                for idx in range(1, self.options.final_level_amount.value+1):
+                    finalChapterLevel: str = finalBonusChapterLevelList[len(finalBonusChapterLevelList)-idx]
+                    self.finalLevels[finalChapterLevel] = False
+            else:
+                if not hasattr(self.multiworld, "generation_is_fake"):
+                    for _ in range(1, self.options.final_level_amount.value+1):
+                        levelFound = False
+                        while not levelFound:
+                            finalChapterLevel = multiworld.random.choice(finalBonusChapterLevelList)
+                            if not (finalChapterLevel in self.finalLevels):
+                                levelFound = True
+                        self.finalLevels[finalChapterLevel] = False
 
-        multiworld.completion_condition[player] = lambda state: state.has_all(goal_items, player)
+        #Create the victory rule.
+        goalRule = True_()
+        # Handle item logic
+        for lvl in self.finalLevels.keys():
+            goalRule &= level_info_dict[lvl].baseCompletionLogic
+            if not target == " Complete":
+                goalRule &= level_info_dict[lvl].higherCompletionLogic
+        # Handle medal logic
+        medalLogic = MIUUExtraLogic(player, self.options)
+        if self.options.goal_arc.value in [0, 2]:
+            goalRule &= medalLogic.has_medals(self.options.ultra_arc_chapters.value)
+        if self.options.goal_arc.value in [0, 2]:
+            goalRule &= medalLogic.has_gold_medals(self.options.bonus_arc_chapters.value)
+        # Setup victory location.
+        victory = self.get_location("All Levels Complete")
+        self.set_rule(victory, goalRule)
+        victory.place_locked_item(self.create_item("All Levels Complete"))
+
+        multiworld.completion_condition[player] = lambda state: state.has("All Levels Complete", player)
 
     def create_items(self):
         pool=[]
@@ -245,10 +287,20 @@ class MIUUltraWorld(World):
         trap_items = list(trap_weights.keys())
         return self.multiworld.random.choices(trap_items, weights=[trap_weights[i] for i in trap_items])[0]
 
+    def write_spoiler_header(self, spoiler_handle: TextIO):
+        super().write_spoiler_header(spoiler_handle)
+
+        finalLevelsForSpoiler = []
+        for lvl in self.finalLevels.keys():
+            finalLevelsForSpoiler.append(level_info_dict[lvl].name)
+
+        spoiler_handle.write(f"\nFinal Levels:\n{"\n".join(finalLevelsForSpoiler)}\n")
+
+
 
     def fill_slot_data(self) -> Dict[str, Any]:
         slot_data: Dict[str, Any] = {
-            "version": "0.3.0",
+            "version": "0.4.0",
             "locations": self.game_id_to_long,
             "finalLevels": self.finalLevels,
             "MedalsPerChapter": self.options.medals_per_chapter.value,
@@ -259,6 +311,8 @@ class MIUUltraWorld(World):
             "EnableBlast": bool(self.options.enable_blast.value),
             "Treasureboxsanity": bool(self.options.treasureboxsanity.value),
             "Checkpointsanity": self.options.checkpointsanity.value,
+            "FinalLevelAmount": self.options.final_level_amount.value, 
+            "FinalLevelDist": self.options.final_level_dist.value, 
             "death_link": bool(self.options.death_link),
             "death_link_amnesty": self.options.death_link_amnesty.value
         }

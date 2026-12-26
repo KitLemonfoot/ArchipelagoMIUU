@@ -20,6 +20,7 @@ namespace ArchipelagoMIUU.Patches
             }
             __instance.ghostButton.SetActive(false);
             __instance.replayButton.SetActive(false);
+
         }
     }
 

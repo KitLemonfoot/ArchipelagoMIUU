@@ -36,7 +36,8 @@ namespace ArchipelagoMIUU
             {
                 return "You are not currently connected to an Archipelago server.";
             }
-            ConnectHandler.Disconnect();
+            //ConnectHandler.Disconnect();
+            MiscHandler.justDisconnected = true;
             return "Disconnected from Archipelago.";
         }
 

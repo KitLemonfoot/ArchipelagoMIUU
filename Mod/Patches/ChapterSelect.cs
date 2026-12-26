@@ -26,25 +26,30 @@ namespace ArchipelagoMIUU.Patches
     {
         public static void Postfix(ChapterSelect __instance)
         {
-            if (!ConnectHandler.Authenticated)
-            {
-                return;
-            }
             //ughhh this is ugly
             List<GameObject> medals = Traverse.Create(__instance).Field("medals").GetValue() as List<GameObject>;
             List<MIU.MarbleLevel> chapterLevels = GlobalContext.LevelData.GetChapter(__instance.ChapterID).levels;
             for(int i = 0; i < chapterLevels.Count; i++)
             {
                 string levelID = chapterLevels[i].id;
+                TextMeshProUGUI medalTextColor = medals[i].GetComponentInChildren<TextMeshProUGUI>();
+                //Reset color to default if not connected to AP
+                //TODO: Still doesn't work. May need to call this some other way.
+                if (!ConnectHandler.Authenticated)
+                {
+                    medalTextColor.color = Color.white;
+                    return;
+                }
                 if (LocationHandler.finalLevels.ContainsKey(levelID))
                 {
                     medals[i].GetComponentInChildren<ParticleSystem>().Play();
-                    medals[i].GetComponentInChildren<TextMeshProUGUI>().color = Color.cyan;
+                    if (LocationHandler.finalLevels[levelID]){medalTextColor.color = Color.grey;}
+                    else{medalTextColor.color = Color.cyan;}
                 }
                 else
                 {
                     medals[i].GetComponentInChildren<ParticleSystem>().Stop();
-                    medals[i].GetComponentInChildren<TextMeshProUGUI>().color = Color.white;
+                    medalTextColor.color = Color.white;
                 }
             }
 
