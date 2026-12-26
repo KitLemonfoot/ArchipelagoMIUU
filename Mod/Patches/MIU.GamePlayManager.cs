@@ -9,6 +9,10 @@ namespace ArchipelagoMIUU.Patches
     {
         public static void Postfix(MIU.GamePlayManager __instance, MarbleController marble)
         {
+            if (!ConnectHandler.Authenticated)
+            {
+                return;
+            }
             if(LevelSelect.instance == null)
             {
                 MiscHandler.Log("Unable to send checks, as LevelSelect instance is null somehow");
@@ -17,17 +21,30 @@ namespace ArchipelagoMIUU.Patches
             MIU.MarbleLevel level = LevelSelect.instance.level;
             float elapsedTime = marble.ElapsedTime;
             LocationHandler.CheckLocation(level.id+"-c");
+            int earnedMedal = 0;
             if(elapsedTime <= level.SilverTime)
             {
                 LocationHandler.CheckLocation(level.id+"-s");
+                earnedMedal = 1;
             }
             if(elapsedTime <= level.GoldTime)
             {
                 LocationHandler.CheckLocation(level.id+"-g");
+                earnedMedal = 2;
             }
             if(elapsedTime <= level.DiamondTime)
             {
                 LocationHandler.CheckLocation(level.id+"-d");
+                earnedMedal = 3;
+            }
+            //Check for goal condition
+            //Disallows goal if player did not complete adequate medal, similar to v0.3.0.
+            if (LocationHandler.finalLevels.ContainsKey(level.id) && earnedMedal >= LocationHandler.lowestMedalType)
+            {
+                LocationHandler.finalLevelsCompleted.Add(level.id);
+                ConnectHandler.UpdateDatastore();
+                LocationHandler.finalLevels[level.id] = true;
+                LocationHandler.checkGoalCondition();
             }
         }
     }

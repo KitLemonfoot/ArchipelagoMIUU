@@ -13,6 +13,7 @@ using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using HarmonyLib;
 using System.Net.WebSockets;
+using System.Linq;
 
 namespace ArchipelagoMIUU
 {
@@ -37,6 +38,7 @@ namespace ArchipelagoMIUU
 			APserver = MiscHandler.config_APip;
 
 			ItemHandler.wipeItems();
+			LocationHandler.finalLevels.Clear();
 			ConnectInitFinished = false;
 
 			try{
@@ -78,6 +80,15 @@ namespace ArchipelagoMIUU
 
 				//Get final levels
 				LocationHandler.finalLevels = ((JObject)loginSuccess.SlotData["finalLevels"]).ToObject<Dictionary<string, bool>>();
+				//Setup cleared level list via Datastorage.
+				//No, we're not using AllLocationsChecked. This prevents a Minecraft situation where !collect can cause errant goal.
+				Session.DataStorage[Scope.Slot, "finalLevelsCompleted"].Initialize(new List<string>().ToArray());
+				LocationHandler.finalLevelsCompleted = Session.DataStorage[Scope.Slot, "finalLevelsCompleted"].To<List<string>>();
+				//Update with existing data from datastorage.
+				foreach(string lvl in LocationHandler.finalLevelsCompleted)
+				{
+					LocationHandler.finalLevels[lvl] = true;
+				}
 
 				//Get YAML settings.
 				List<string> medals = ((JArray)loginSuccess.SlotData["MedalTypes"]).ToObject<List<string>>();
@@ -92,6 +103,7 @@ namespace ArchipelagoMIUU
 				LocationHandler.treasureboxsanity = bool.Parse(loginSuccess.SlotData["Treasureboxsanity"].ToString());
 				ItemHandler.checkpointsanity = int.Parse(loginSuccess.SlotData["Checkpointsanity"].ToString());
 
+				//Highest (ingame tracker)
 				if (LocationHandler.diamondMedals)
 					LocationHandler.highestMedalType = 3;
 				else if (LocationHandler.goldMedals)
@@ -100,6 +112,17 @@ namespace ArchipelagoMIUU
 					LocationHandler.highestMedalType = 1;
 				else
 					LocationHandler.highestMedalType = 0;
+
+				//Lowest (goalcon)
+				//TODO: Make this adjustable by the APWorld.
+				if(LocationHandler.bronzeMedals)
+					LocationHandler.lowestMedalType = 0;
+				else if (LocationHandler.silverMedals)
+					LocationHandler.lowestMedalType = 1;
+				else if (LocationHandler.goldMedals)
+					LocationHandler.lowestMedalType = 2;
+				else
+					LocationHandler.lowestMedalType = 3;
 
 				if (LocationHandler.goalArc == 0)
 					ItemHandler.bonusArcComplete = true;
@@ -245,6 +268,11 @@ namespace ArchipelagoMIUU
 				}
 				Session = null;
 			}
+		}
+
+		public static void UpdateDatastore()
+		{
+			Session.DataStorage[Scope.Slot, "finalLevelsCompleted"] = LocationHandler.finalLevelsCompleted;
 		}
 
 		public static void DeathLinkRecieved(DeathLink deathLink)

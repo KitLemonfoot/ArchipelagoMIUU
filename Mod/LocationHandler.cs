@@ -160,9 +160,12 @@ namespace ArchipelagoMIUU
 
         public static int highestMedalType = 0;
 
+        public static int lowestMedalType = 3;
+
         public static bool treasureboxsanity = false;
 
         public static Dictionary<string, bool> finalLevels = new Dictionary<string, bool>();
+        public static List<string> finalLevelsCompleted = new List<string>();
         public static Action<bool> s => SentCheck;
 
         public static void CheckLocation(string loc)
@@ -196,6 +199,16 @@ namespace ArchipelagoMIUU
                 return false;
             }
             return ConnectHandler.Session.Locations.AllLocationsChecked.Contains(locations[loc]);
+        }
+
+        public static void checkGoalCondition()
+        {
+            foreach (KeyValuePair<string, bool> kvp in finalLevels)
+            {
+                if(!kvp.Value){return;}
+            }
+            CheckLocation("goal");
+            ConnectHandler.SendCompletion();
         }
 
         public static void SentCheck(bool t)
