@@ -76,6 +76,8 @@ class MIUUltraWorld(World):
                     self.finalLevels = slot_data["finalLevels"]
             return
 
+        self.options.final_level_dist.value = 1;
+
         # Make sure enough chapters are selected in the chosen goal arc(s)
         if self.options.goal_arc.value in [0, 2] and self.options.ultra_arc_chapters.value < 3:
             logging.warning(f"[MIUU] Player {self.player_name} tried to have an Ultra Arc goal without adequate chapters. Enabling enough chapters.")
@@ -156,11 +158,17 @@ class MIUUltraWorld(World):
                 #Do not run randomization if we are regenning from UT. UT should pull the level list from slotdata.
                 if not hasattr(self.multiworld, "generation_is_fake"):
                     for _ in range(1, self.options.final_level_amount.value+1):
-                        finalChapterLevel = multiworld.random.choice(finalUltraChapterLevelList)
-                        finalUltraChapterLevelList.remove(finalChapterLevel)
+                        # This is very much slower and terrible, but the fuzzer (and only the fuzzer) will throw a violent tantrum 
+                        # if finalUltraChapterLevelList or finalBonusChapterLevelList are modified in any way.
+                        levelFound = False
+                        while not levelFound:
+                            finalChapterLevel = multiworld.random.choice(finalUltraChapterLevelList)
+                            if not (finalChapterLevel in self.finalLevels):
+                                levelFound = True
                         self.finalLevels[finalChapterLevel] = False
 
         #Setup bonus arc chapters.
+        #Same code as Ultra Arc.
         if self.options.goal_arc.value in [1, 2]:
             finalBonusChapterLevelList = Levels.chapterList[self.options.bonus_arc_chapters.value+5]
             if(self.options.final_level_dist.value == 0):
@@ -170,8 +178,11 @@ class MIUUltraWorld(World):
             else:
                 if not hasattr(self.multiworld, "generation_is_fake"):
                     for _ in range(1, self.options.final_level_amount.value+1):
-                        finalChapterLevel = multiworld.random.choice(finalBonusChapterLevelList)
-                        finalBonusChapterLevelList.remove(finalChapterLevel)
+                        levelFound = False
+                        while not levelFound:
+                            finalChapterLevel = multiworld.random.choice(finalBonusChapterLevelList)
+                            if not (finalChapterLevel in self.finalLevels):
+                                levelFound = True
                         self.finalLevels[finalChapterLevel] = False
 
         #Create the victory rule.
