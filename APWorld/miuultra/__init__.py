@@ -194,7 +194,7 @@ class MIUUltraWorld(World):
         medalLogic = MIUUExtraLogic(player, self.options)
         if self.options.goal_arc.value in [0, 2]:
             goalRule &= medalLogic.has_medals(self.options.ultra_arc_chapters.value)
-        if self.options.goal_arc.value in [0, 2]:
+        if self.options.goal_arc.value in [1, 2]:
             goalRule &= medalLogic.has_gold_medals(self.options.bonus_arc_chapters.value)
         # Setup victory location.
         victory = self.get_location("All Levels Complete")
