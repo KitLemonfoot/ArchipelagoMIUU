@@ -419,7 +419,6 @@ checkpoint_dict: dict[str, List[MIUUCheckpoint]] = {
         MIUUCheckpoint("Checkpoint Near Super Jump Hole", Regions.ba2, "631721.5", True_()),
         MIUUCheckpoint("Checkpoint At Dual Gears and Super Jump Slope", Regions.ba2, "161763", True_()),
         MIUUCheckpoint("Checkpoint Near Wall Gear and Super Jump Stairs", Regions.ba2, "-314.515.75", True_()),
-        MIUUCheckpoint("Checkpoint Near Perpendicular and Clockwise Gears", Regions.ba2, "1613-31.25", True_()),
     ],
     "pitofdespair": [
         MIUUCheckpoint("Checkpoint Before First Pendulum", Regions.ba2, "-46.7512.25-87.75", True_()),
